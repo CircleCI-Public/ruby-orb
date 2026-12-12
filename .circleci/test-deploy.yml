@@ -93,6 +93,7 @@ jobs:
           app-dir: demo
           clean-bundle: true
           key: "gems-v6"
+          include-ruby-version-in-cache-key: true
       - restore_cache:
           keys:
             - rails-demo-yarn-v3-{{ checksum "demo/yarn.lock" }}

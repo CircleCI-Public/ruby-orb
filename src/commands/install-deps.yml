@@ -45,6 +45,12 @@ parameters:
     default: true
     description: >
       If true, this cache bucket will only apply to jobs within the same branch.
+  include-ruby-version-in-cache-key:
+    type: boolean
+    default: false
+    description: >
+      If true, this cache bucket will only apply to jobs running the same Ruby build, as printed by `ruby -v`
+      (version and platform). Native extensions built by another Ruby are then never restored.
   override-cache-file:
     type: string
     default: ""
@@ -71,6 +77,7 @@ steps:
       environment:
         PARAM_GEMFILE: << parameters.gemfile >>
         PARAM_OVERRIDE_LOCKFILE: << parameters.override-cache-file >>
+        PARAM_INCLUDE_RUBY_VERSION: << parameters.include-ruby-version-in-cache-key >>
       command: << include(scripts/determine-lockfile.sh) >>
   - when:
       condition: <<parameters.with-cache>>
@@ -80,14 +87,14 @@ steps:
             steps:
               - restore_cache:
                   keys:
-                    - << parameters.key >>-<<#parameters.include-arch-in-cache-key>>{{ arch }}-<</parameters.include-arch-in-cache-key>><<#parameters.include-branch-in-cache-key>>{{ .Branch }}-<</parameters.include-branch-in-cache-key>>{{ checksum "/tmp/ruby-project-lockfile" }}
+                    - << parameters.key >>-<<#parameters.include-arch-in-cache-key>>{{ arch }}-<</parameters.include-arch-in-cache-key>><<#parameters.include-branch-in-cache-key>>{{ .Branch }}-<</parameters.include-branch-in-cache-key>><<#parameters.include-ruby-version-in-cache-key>>{{ checksum "/tmp/ruby-version" }}-<</parameters.include-ruby-version-in-cache-key>>{{ checksum "/tmp/ruby-project-lockfile" }}
         - unless:
             condition: << parameters.only-use-gemfile-checksum-cache-key >>
             steps:
               - restore_cache:
                   keys:
-                    - << parameters.key >>-<<#parameters.include-arch-in-cache-key>>{{ arch }}-<</parameters.include-arch-in-cache-key>><<#parameters.include-branch-in-cache-key>>{{ .Branch }}-<</parameters.include-branch-in-cache-key>>{{ checksum "/tmp/ruby-project-lockfile" }}
-                    - << parameters.key >>-<<#parameters.include-arch-in-cache-key>>{{ arch }}-<</parameters.include-arch-in-cache-key>><<#parameters.include-branch-in-cache-key>>{{ .Branch }}-<</parameters.include-branch-in-cache-key>>
+                    - << parameters.key >>-<<#parameters.include-arch-in-cache-key>>{{ arch }}-<</parameters.include-arch-in-cache-key>><<#parameters.include-branch-in-cache-key>>{{ .Branch }}-<</parameters.include-branch-in-cache-key>><<#parameters.include-ruby-version-in-cache-key>>{{ checksum "/tmp/ruby-version" }}-<</parameters.include-ruby-version-in-cache-key>>{{ checksum "/tmp/ruby-project-lockfile" }}
+                    - << parameters.key >>-<<#parameters.include-arch-in-cache-key>>{{ arch }}-<</parameters.include-arch-in-cache-key>><<#parameters.include-branch-in-cache-key>>{{ .Branch }}-<</parameters.include-branch-in-cache-key>><<#parameters.include-ruby-version-in-cache-key>>{{ checksum "/tmp/ruby-version" }}-<</parameters.include-ruby-version-in-cache-key>>
   - run:
       name: Install Bundler
       working_directory: <<parameters.app-dir>>
@@ -109,6 +116,6 @@ steps:
       condition: << parameters.with-cache >>
       steps:
         - save_cache:
-            key: << parameters.key >>-<<#parameters.include-arch-in-cache-key>>{{ arch }}-<</parameters.include-arch-in-cache-key>><<#parameters.include-branch-in-cache-key>>{{ .Branch }}-<</parameters.include-branch-in-cache-key>>{{ checksum "/tmp/ruby-project-lockfile" }}
+            key: << parameters.key >>-<<#parameters.include-arch-in-cache-key>>{{ arch }}-<</parameters.include-arch-in-cache-key>><<#parameters.include-branch-in-cache-key>>{{ .Branch }}-<</parameters.include-branch-in-cache-key>><<#parameters.include-ruby-version-in-cache-key>>{{ checksum "/tmp/ruby-version" }}-<</parameters.include-ruby-version-in-cache-key>>{{ checksum "/tmp/ruby-project-lockfile" }}
             paths:
               - <<parameters.app-dir>>/<< parameters.path >>

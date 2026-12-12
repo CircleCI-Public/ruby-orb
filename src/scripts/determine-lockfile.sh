@@ -27,3 +27,8 @@ elif [ -f "$PARAM_GEMFILE.lock" ]; then
 else
     echo "Unable to determine lock file for $PARAM_GEMFILE."
 fi
+
+# The Ruby build (version and platform), for the cache key
+if [ "$PARAM_INCLUDE_RUBY_VERSION" = true ]; then
+    ruby -v | tee "$TARGET_DIR/ruby-version"
+fi
